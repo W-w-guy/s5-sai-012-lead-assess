@@ -1,5 +1,5 @@
 # mutate @ win (rc=0)
-[OK] 原件必须全绿：SUMMARY 37/37 PASS
+[OK] 原件必须全绿：SUMMARY 38/38 PASS
 [CAUGHT] M01 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 20 条 [('LEAD-DEMO-001', [('/dimensions', 'E_COUNT', 'dimension
 [CAUGHT] M02 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 6 条 [('LEAD-DEMO-003', [('/risk_flags/0', 'E_ENUM', "risk_flag
 [CAUGHT] M03 -> 测试正确地变红了：[FAIL] [AC1] 反证-level 填 6 必须判红（边界差一） 实测 0 处错误

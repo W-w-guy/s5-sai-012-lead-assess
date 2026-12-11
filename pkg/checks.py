@@ -103,6 +103,48 @@ def main():
     except ImportError:
         K.skip("[AC1] 路径②官方 jsonschema 库", "本机未安装 jsonschema，改由路径①复核")
 
+    # ── 全量矩阵读数：20 条 × 6 维 = 120 个维度实例，逐个过一遍并报总数 ──
+    # 为什么单列这一条：AC1 原文含「全部」这个全称词，只写「逐条点名」不够 ——
+    # 必须给出「一共遍历了多少个对象、失败几个」的读数，才能证明是全集而非抽样
+    # （板上 #2587/#2157 的做法：units=N fail=0）。
+    total_units = 0
+    unit_fail = 0
+    fail_detail = []
+    for i, e in enumerate(exps):
+        for d in e["dimensions"]:
+            total_units += 1
+            # 逐个维度实例**独立**判：不依赖整体 Schema，也不依赖其余 5 个维度。
+            # 第一版把该维度塞回完整 6 维里整体校验 —— 那等于什么都没单独验，
+            # 是「看起来逐对象、实则整体过一遍」的假读数，已改掉。
+            prob = []
+            if d.get("dimension_key") not in WANT_DIMS:
+                prob.append("key")
+            lv = d.get("level", "MISSING")
+            if lv != None and lv != "MISSING":  # noqa: E711
+                if not isinstance(lv, int) or isinstance(lv, bool) or not (1 <= lv <= 5):
+                    prob.append("level")
+            elif lv == "MISSING":
+                prob.append("level-missing")
+            ev = d.get("evidence")
+            if not isinstance(ev, list) or not (1 <= len(ev) <= 3):
+                prob.append("evidence-count")
+            else:
+                for t in ev:
+                    if not isinstance(t, str) or not t.strip() or len(t) > 60:
+                        prob.append("evidence-item")
+                        break
+            rsn = d.get("reason")
+            if not isinstance(rsn, str) or not rsn.strip() or len(rsn) > 50:
+                prob.append("reason")
+            if prob:
+                unit_fail += 1
+                fail_detail.append((leads[i]["lead_id"], d.get("dimension_key"), prob))
+    K.check("[AC1] 全量矩阵读数：20 条样例 × 6 个维度 = units=%d 个维度实例逐个校验，fail=%d"
+            % (total_units, unit_fail),
+            total_units == 120 and unit_fail == 0,
+            "units=%d fail=%d（须 units=120 且 fail=0）%s"
+            % (total_units, unit_fail, (" 失败明细 %s" % fail_detail[:2]) if fail_detail else ""))
+
     # 金额拦截：判「输出的字段名」与「金额数字模式」，不判子串。
     # ★ 第一版把「预算」「报价」当子串扫，误伤了 evidence 里合法引用输入原文
     #   （LEAD-DEMO-002 的 evidence 是「预算待定」、018 是「已报价待回」——那是引用输入，

@@ -6,7 +6,7 @@
 
 ```bash
 python tools/gen.py            # 生成 Schema / 提示词 / meta / 20 条样例与期望输出
-python tools/verify.py         # 37 条断言
+python tools/verify.py         # 38 条断言
 python tools/test_endpoint.py  # 真起本地 HTTP 测试模型端点并回放 20 条
 python tools/mutate.py         # 变异：改口径，必须全部变红
 python tools/inject.py         # 注入：改交付物，必须全部变红
