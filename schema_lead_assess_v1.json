@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/lead_assess.v1.schema.json",
+  "title": "lead_assess v1 输出 Schema",
+  "description": "AI 只按 6 个维度给出等级与证据；总分由程序按评分卡计算，AI 不得输出。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dimensions",
+    "missing_info",
+    "risk_flags"
+  ],
+  "properties": {
+    "dimensions": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/dimension"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "industry_fit"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "need_clarity"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "scale_fit"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "urgency"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "decision_access"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "dimension_key": {
+                "const": "source_quality"
+              }
+            },
+            "required": [
+              "dimension_key"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "missing_info": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "疑似同行调研",
+          "需求与空间不符",
+          "信息过少",
+          "疑似重复线索"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension_key",
+        "level",
+        "evidence",
+        "reason"
+      ],
+      "properties": {
+        "dimension_key": {
+          "type": "string",
+          "enum": [
+            "industry_fit",
+            "need_clarity",
+            "scale_fit",
+            "urgency",
+            "decision_access",
+            "source_quality"
+          ]
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 5
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        }
+      }
+    }
+  }
+}

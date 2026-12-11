@@ -1,0 +1,11 @@
+{
+  "sparse_ids": [
+    "LEAD-DEMO-004",
+    "LEAD-DEMO-006",
+    "LEAD-DEMO-010",
+    "LEAD-DEMO-012",
+    "LEAD-DEMO-017"
+  ],
+  "count": 5,
+  "rule": "这 5 条样例必须至少 4 条 need_clarity 为 null 或 1 且带 risk_flags『信息过少』"
+}

@@ -1,0 +1,14 @@
+# inject @ win (rc=0)
+[OK] 原件必须全绿：SUMMARY 37/37 PASS
+[CAUGHT] I01 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=False 字节=0（阈值 1200）
+[CAUGHT] I02 meta.yaml -> 测试正确地变红了：[FAIL] [交付物] meta.yaml（meta.yaml） 存在=False 字节=0（阈值 300）
+[CAUGHT] I03 schema_lead_assess_v1.json -> 测试正确地变红了：[FAIL] [交付物] Schema 文件（schema_lead_assess_v1.json） 存在=False 字节=0（阈值 1500）
+[CAUGHT] I04 data/leads_20.jsonl -> 测试正确地变红了：[FAIL] [交付物] 20 条虚构样例（data/leads_20.jsonl） 存在=False 字节=0（阈值 3000）
+[CAUGHT] I05 data/expected_20.jsonl -> 测试正确地变红了：[FAIL] [交付物] 20 条期望输出（data/expected_20.jsonl） 存在=False 字节=0（阈值 3000）
+[CAUGHT] I06 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=True 字节=300（阈值 1200）
+[CAUGHT] I07 schema_lead_assess_v1.json -> 测试正确地变红了：[FAIL] [AC1] 路径②官方 jsonschema 库：20 条逐个通过（两条独立路径结论一致） 不合格 5 条 [('LEAD-DEMO-004', "'信息过少' is not one o
+[CAUGHT] I08 data/expected_20.jsonl -> 测试正确地变红了：[FAIL] 断言器异常 JSONDecodeError: Expecting ',' delimiter: line 1 column 186 (char 185)
+[CAUGHT] I09 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 逐项实测 {'不得输出分数': False}
+[CAUGHT] I10 tests/test_regression.py -> 测试正确地变红了：[FAIL] [交付物] 回归测试（tests/test_regression.py） 存在=False 字节=0（阈值 1500）
+[OK] 交付树只读校验 差异=0 []
+INJECT SUMMARY  抓到 10/10，未抓 0，失效 0

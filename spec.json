@@ -1,0 +1,46 @@
+{
+ "pid": 2552,
+ "code": "S5-SAI-012",
+ "price": 11600,
+ "reference": 14500,
+ "acs": [
+  {
+   "n": 1,
+   "text": "20 条样例回放全部通过 Schema 校验与金额拦截",
+   "prefixes": [
+    "[PASS] [AC1] 路径①自研校验器",
+    "[PASS] [AC1] 路径②官方 jsonschema",
+    "[PASS] [AC1] 20 条期望输出逐个不含被禁字段名"
+   ],
+   "cmd": "cd s5-sai-012-lead-assess && python tools/verify.py 2>&1 | grep \"\\[AC1\\]\""
+  },
+  {
+   "n": 2,
+   "text": "输出中出现 score 或 total 字段时 Schema 校验失败（测试用例）",
+   "prefixes": [
+    "[PASS] [AC2] 顶层加 score",
+    "[PASS] [AC2] 顶层加 total",
+    "[PASS] [AC2] 反向对照-同一条不含"
+   ],
+   "cmd": "cd s5-sai-012-lead-assess && python -m pytest tests -v -k forbidden"
+  },
+  {
+   "n": 3,
+   "text": "信息过少的 5 条样例在测试模型端点上至少 4 条 need_clarity 为 null 或 1，并带 risk_flags「信息过少」（附运行记录）",
+   "prefixes": [
+    "[PASS] [AC3] 稀疏样例恰为 5 条",
+    "[PASS] [AC3] 测试模型端点可运行",
+    "[PASS] [AC3] 5 条稀疏样例里至少 4 条"
+   ],
+   "cmd": "cd s5-sai-012-lead-assess && python tools/test_endpoint.py && python tools/verify.py 2>&1 | grep \"\\[AC3\\]\""
+  }
+ ],
+ "deliverables": [
+  "prompt_lead_assess_v1.md",
+  "meta.yaml",
+  "schema_lead_assess_v1.json",
+  "data/leads_20.jsonl",
+  "data/expected_20.jsonl",
+  "tests/test_regression.py"
+ ]
+}

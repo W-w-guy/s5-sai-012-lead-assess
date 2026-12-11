@@ -1,0 +1,58 @@
+------------------------------------------------------------------------------
+【交付物】工单点名的 4 项逐项点名
+------------------------------------------------------------------------------
+[PASS] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=True 字节=3418（阈值 1200）
+[PASS] [交付物] meta.yaml（meta.yaml） 存在=True 字节=644（阈值 300）
+[PASS] [交付物] Schema 文件（schema_lead_assess_v1.json） 存在=True 字节=3909（阈值 1500）
+[PASS] [交付物] 20 条虚构样例（data/leads_20.jsonl） 存在=True 字节=10831（阈值 3000）
+[PASS] [交付物] 20 条期望输出（data/expected_20.jsonl） 存在=True 字节=21907（阈值 3000）
+[PASS] [交付物] 回归测试（tests/test_regression.py） 存在=True 字节=4932（阈值 1500）
+[PASS] [交付物] 样例恰 20 条、期望输出恰 20 条（逐个 lead_id 对齐） 样例 20 条 ｜ 期望 20 条
+
+------------------------------------------------------------------------------
+【AC1】20 条样例回放全部通过 Schema 校验与金额拦截
+------------------------------------------------------------------------------
+[PASS] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 0 条 []
+[PASS] [AC1] 路径②官方 jsonschema 库：20 条逐个通过（两条独立路径结论一致） 不合格 0 条 []
+[PASS] [AC1] 20 条期望输出逐个不含被禁字段名与金额数字（逐字段+逐字符串扫描） 命中 无
+
+------------------------------------------------------------------------------
+【AC2】输出中出现 score 或 total 字段时 Schema 校验失败
+------------------------------------------------------------------------------
+[PASS] [AC2] 顶层加 score 后校验必须失败，错误码为 E_FORBIDDEN 且指针 /score 实测 1 处错误 [('/score', 'E_FORBIDDEN')]
+[PASS] [AC2] 顶层加 total 后校验必须失败，错误码为 E_FORBIDDEN 且指针 /total 实测 1 处错误 [('/total', 'E_FORBIDDEN')]
+[PASS] [AC2] 维度内加 score 字段同样必须失败且错误码为 E_FORBIDDEN（不是只拦顶层） 实测 1 处错误 [('/dimensions/0/score', 'E_FORBIDDEN')]
+[PASS] [AC2] 反向对照-同一条不含 score/total 的合法输出必须通过（不是恒失败） 合法输出错误数 0（须 0）
+[PASS] [AC2] 官方 jsonschema 库同样拦下 score 字段（两条路径一致） jsonschema 报 1 处
+[PASS] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 10 项全部命中
+
+------------------------------------------------------------------------------
+【AC1 补强】结构口径：6 维固定、level 边界、evidence/reason 字数、risk 枚举
+------------------------------------------------------------------------------
+[PASS] [AC1] 20 条逐个都是固定 6 个维度且顺序一致（逐条点名） 不一致的条数 0（须 0）｜ 首条 ['industry_fit', 'need_clarity', 'scale_fit', 'urgency', 'decision_access', 'source_quality']
+[PASS] [AC1] level 逐个取值都是 1–5 整数或 null（逐维度逐条检查） 越界 无
+[PASS] [AC1] evidence 逐条 1–3 项且每项 ≤60 字（逐维度检查，全称） 违规 无
+[PASS] [AC1] reason 逐条 ≤50 字（逐维度检查，全称） 违规 无
+[PASS] [AC1] missing_info 逐条 ≤5 项 超限 无
+[PASS] [AC1] risk_flags 只用到 4 个枚举值之内（逐值核对，不出现越界值） 实际出现 ['信息过少', '需求与空间不符'] ｜ 越界 无
+[PASS] [AC1] 反证-level 填 6 必须判红（边界差一） 实测 1 处错误
+[PASS] [AC1] 反证-evidence 61 字必须判红（60 字是上限） 实测 1 处错误
+[PASS] [AC1] 口径反证：reason 51 字（上限 50） 必须报 /dimensions/0/reason E_LEN（只有这条规则能拦住） 实测 1 处错误 [('/dimensions/0/reason', 'E_LEN')]
+[PASS] [AC1] 口径反证：missing_info 6 条（上限 5） 必须报 /missing_info E_COUNT（只有这条规则能拦住） 实测 1 处错误 [('/missing_info', 'E_COUNT')]
+[PASS] [AC1] 口径反证：evidence 空数组（下限 1） 必须报 /dimensions/0/evidence E_COUNT（只有这条规则能拦住） 实测 1 处错误 [('/dimensions/0/evidence', 'E_COUNT')]
+[PASS] [AC1] 口径反证：dimensions 只有 5 项（要求 6） 必须报 /dimensions E_COUNT（只有这条规则能拦住） 实测 1 处错误 [('/dimensions', 'E_COUNT')]
+[PASS] [AC1] 口径反证：dimension_key 非法值 必须报 /dimensions/0/dimension_key E_ENUM（只有这条规则能拦住） 实测 2 处错误 [('/dimensions/0/dimension_key', 'E_ENUM'), ('/dimensions', 'E_ENUM')]
+[PASS] [AC1] 口径反证：risk_flags 越界值 必须报 /risk_flags/0 E_ENUM（只有这条规则能拦住） 实测 1 处错误 [('/risk_flags/0', 'E_ENUM')]
+[PASS] [AC1] 口径反证：顶层加 budget 字段 必须报 /budget E_FORBIDDEN（只有这条规则能拦住） 实测 1 处错误 [('/budget', 'E_FORBIDDEN')]
+[PASS] [AC1] 7 条口径反证全部命中（逐条点名，不是抽样） 逐条实测 [('reason 51 字（上限 50）', True), ('missing_info 6 条（上限 5）', True), ('evidence 空数组（下限 1）', True), ('dimensions 只有 5 项（要求 6）', True), ('dimension_key 非法值', True), ('risk_flags 越界值', True), ('顶层加 budget 字段', True)]
+
+------------------------------------------------------------------------------
+【AC3】信息过少的 5 条样例在测试模型端点上至少 4 条 need_clarity 为 null 或 1，且带 risk_flags
+------------------------------------------------------------------------------
+[PASS] [AC3] 稀疏样例恰为 5 条（工单口径是 5 条，不多不少） 实测 5 条 ['LEAD-DEMO-004', 'LEAD-DEMO-006', 'LEAD-DEMO-010', 'LEAD-DEMO-012', 'LEAD-DEMO-017']
+[PASS] [AC3] 测试模型端点可运行并回读结果（真跑 HTTP 服务，不是只读数据文件） rc=0 ｜ 端点返回 20 条 ｜ 尾行 'ENDPOINT_SUMMARY {"records": [{"lead_id": "LEAD-DEMO-001", "output": {"dimension'
+[PASS] [AC3] 5 条稀疏样例里至少 4 条满足「need_clarity 为 null 或 1 且带信息过少」（逐条点名） 逐条实测 [('LEAD-DEMO-004', None, True, True), ('LEAD-DEMO-006', None, True, True), ('LEAD-DEMO-010', None, True, True), ('LEAD-DEMO-012', None, True, True), ('LEAD-DEMO-017', None, True, True)] ｜ 达标 5/5（须 ≥4）
+[PASS] [AC3] 反向对照-非稀疏样例不得被打上「信息过少」（防一刀切全标） 非稀疏里被误标的条数 0（须 0）
+[PASS] [AC3] 端点输出逐条也通过 Schema 校验（运行记录本身就是合规输出） 不合规条数 0（须 0）
+
+SUMMARY 37/37 PASS

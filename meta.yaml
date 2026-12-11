@@ -1,0 +1,18 @@
+task: lead_assess
+version: v1
+review_level: L1
+dimensions:
+  - {key: industry_fit, name: 行业匹配}
+  - {key: need_clarity, name: 需求明确度}
+  - {key: scale_fit, name: 规模匹配}
+  - {key: urgency, name: 紧迫度}
+  - {key: decision_access, name: 能否接触决策人}
+  - {key: source_quality, name: 来源质量}
+risk_flags: [疑似同行调研, 需求与空间不符, 信息过少, 疑似重复线索]
+limits:
+  level: {min: 1, max: 5, nullable: true}
+  evidence_per_dim: {min: 1, max: 3, max_chars: 60}
+  reason_max_chars: 50
+  missing_info_max: 5
+forbidden_outputs: [score, total, ranking, budget]
+score_computed_by: program
