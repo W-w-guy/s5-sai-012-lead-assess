@@ -32,7 +32,7 @@
     "[PASS] [AC3] 测试模型端点可运行",
     "[PASS] [AC3] 5 条稀疏样例里至少 4 条",
     "[PASS] [AC3] 端点与替身源码里不出现期望输出文件",
-    "[PASS] [AC3] 运行记录 report/endpoint_win.log 含 20 条原始请求",
+    "[PASS] [AC3] 运行记录 report/endpoint_win.log 含 20 条样例",
     "[PASS] [AC3] 反证（同 lead_id 换输入）",
     "[PASS] [AC3] 合成 lead_id",
     "[PASS] [AC3] 端点作答与手写期望输出逐条比对"
