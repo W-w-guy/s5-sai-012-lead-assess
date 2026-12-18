@@ -1,3 +1,81 @@
+# Ubuntu 22.04 / Python 3.12.3 — 全新 clone（commit c02da69）
+
+# sha256sum -c SHA256SUMS.txt（clone 后，未生成任何产物）
+
+ACCEPTANCE.md: OK
+DATA_PROVENANCE.md: OK
+README.md: OK
+meta.yaml: OK
+prompt_lead_assess_v1.md: OK
+pytest.ini: OK
+schema_lead_assess_v1.json: OK
+spec.json: OK
+data/expected_20.jsonl: OK
+data/leads_20.jsonl: OK
+data/sparse_ids.json: OK
+docs/VERIFICATION_MATRIX.md: OK
+kitlib/__init__.py: OK
+kitlib/checks.py: OK
+kitlib/pack.py: OK
+kitlib/pii.py: OK
+pkg/checks.py: OK
+pkg/engine.py: OK
+pkg/prompt.py: OK
+pkg/standin.py: OK
+pkg/validator.py: OK
+tests/__init__.py: OK
+tests/test_regression.py: OK
+tools/build_docs.py: OK
+tools/gen.py: OK
+tools/inject.py: OK
+tools/make_zip.py: OK
+tools/mutate.py: OK
+tools/pii_scan.py: OK
+tools/test_endpoint.py: OK
+tools/verify.py: OK
+
+
+# python3 tools/gen.py  (rc=0)
+WROTE 6 files ｜ 样例 20 条 ｜ 稀疏样例 5 条
+
+
+# sha256sum -c SHA256SUMS.txt（重跑 gen 之后）
+
+ACCEPTANCE.md: OK
+DATA_PROVENANCE.md: OK
+README.md: OK
+meta.yaml: OK
+prompt_lead_assess_v1.md: OK
+pytest.ini: OK
+schema_lead_assess_v1.json: OK
+spec.json: OK
+data/expected_20.jsonl: OK
+data/leads_20.jsonl: OK
+data/sparse_ids.json: OK
+docs/VERIFICATION_MATRIX.md: OK
+kitlib/__init__.py: OK
+kitlib/checks.py: OK
+kitlib/pack.py: OK
+kitlib/pii.py: OK
+pkg/checks.py: OK
+pkg/engine.py: OK
+pkg/prompt.py: OK
+pkg/standin.py: OK
+pkg/validator.py: OK
+tests/__init__.py: OK
+tests/test_regression.py: OK
+tools/build_docs.py: OK
+tools/gen.py: OK
+tools/inject.py: OK
+tools/make_zip.py: OK
+tools/mutate.py: OK
+tools/pii_scan.py: OK
+tools/test_endpoint.py: OK
+tools/verify.py: OK
+
+
+# python3 tools/verify.py
+
 ------------------------------------------------------------------------------
 【交付物】工单点名的 4 项逐项点名
 ------------------------------------------------------------------------------
@@ -6,7 +84,7 @@
 [PASS] [交付物] Schema 文件（schema_lead_assess_v1.json） 存在=True 字节=3909（阈值 1500）
 [PASS] [交付物] 20 条虚构样例（data/leads_20.jsonl） 存在=True 字节=10831（阈值 3000）
 [PASS] [交付物] 20 条期望输出（data/expected_20.jsonl） 存在=True 字节=21907（阈值 3000）
-[PASS] [交付物] 回归测试（tests/test_regression.py） 存在=True 字节=4932（阈值 1500）
+[PASS] [交付物] 回归测试（tests/test_regression.py） 存在=True 字节=7950（阈值 1500）
 [PASS] [交付物] 样例恰 20 条、期望输出恰 20 条（逐个 lead_id 对齐） 样例 20 条 ｜ 期望 20 条
 
 ------------------------------------------------------------------------------
@@ -55,5 +133,55 @@
 [PASS] [AC3] 5 条稀疏样例里至少 4 条满足「need_clarity 为 null 或 1 且带信息过少」（逐条点名） 逐条实测 [('LEAD-DEMO-004', None, True, True), ('LEAD-DEMO-006', None, True, True), ('LEAD-DEMO-010', None, True, True), ('LEAD-DEMO-012', None, True, True), ('LEAD-DEMO-017', None, True, True)] ｜ 达标 5/5（须 ≥4）
 [PASS] [AC3] 反向对照-非稀疏样例不得被打上「信息过少」（防一刀切全标） 非稀疏里被误标的条数 0（须 0）
 [PASS] [AC3] 端点输出逐条也通过 Schema 校验（运行记录本身就是合规输出） 不合规条数 0（须 0）
+[PASS] [AC3] 端点与替身源码里不出现期望输出文件（隔离金标：不读 expected_20） test_endpoint.py 含 expected_20=False ｜ standin.py 含 expected_20=False ｜ standin 155 行 5584 字节
+[PASS] [AC3] 运行记录 report/endpoint_win.log 含 20 条样例的原始请求与原始返回（请求体带线索输入字段） 20 条样例 lead_id 全部发出请求 20/20 ｜ REQ 23 条 / RESP 23 条 ｜ 带 need_description+sales_note 的 REQ 23 条 ｜ 日志 43182 字节
+[PASS] [AC3] 反证（同 lead_id 换输入）：LEAD-DEMO-004 需求改详细后 need_clarity 不再是 null/1 且不带信息过少 实测 {'need_clarity': 4, 'risk_flags': ['需求与空间不符']}
+[PASS] [AC3] 反证（同 lead_id 换输入）：LEAD-DEMO-001 需求改成「了解」后 need_clarity 为 null/1 且带信息过少 实测 {'need_clarity': None, 'risk_flags': ['信息过少']}
+[PASS] [AC3] 合成 lead_id（不在 20 条样例里的 LEAD-DEMO-999）端点仍按输入作答 实测 {'need_clarity': 4, 'risk_flags': []}
+[PASS] [AC3] 端点作答与手写期望输出逐条比对：不同 20/20 条（不是原样回放金标） 逐条比对 不同 20 条 ｜ 相同 0 条 ｜ 须 ≥18 条不同
 
-SUMMARY 38/38 PASS
+SUMMARY 44/44 PASS
+
+
+# python3 -m pytest tests -q
+........................................................................ [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+162 passed in 1.84s
+
+
+# python3 tools/mutate.py
+[OK] 原件必须全绿：SUMMARY 44/44 PASS
+[CAUGHT] M01 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 20 条 [('LEAD-DEMO-001', [('/dimensions', 'E_COUNT', 'dimension
+[CAUGHT] M02 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 6 条 [('LEAD-DEMO-003', [('/risk_flags/0', 'E_ENUM', "risk_flag
+[CAUGHT] M03 -> 测试正确地变红了：[FAIL] [AC1] 反证-level 填 6 必须判红（边界差一） 实测 0 处错误
+[CAUGHT] M04 -> 测试正确地变红了：[FAIL] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 逐项实测 {'evidence ≤60 字写进提示词': False}
+[CAUGHT] M05 -> 测试正确地变红了：[FAIL] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 逐项实测 {'reason ≤50 字写进提示词': False}
+[CAUGHT] M06 -> 测试正确地变红了：[FAIL] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 逐项实测 {'missing_info ≤5 条写进提示词': False}
+[CAUGHT] M07 -> 测试正确地变红了：[FAIL] [AC2] 顶层加 score 后校验必须失败，错误码为 E_FORBIDDEN 且指针 /score 实测 1 处错误 [('/score', 'E_EXTRA')]
+[CAUGHT] M08 -> 测试正确地变红了：[FAIL] [AC1] 口径反证：evidence 空数组（下限 1） 必须报 /dimensions/0/evidence E_COUNT（只有这条规则能拦住） 实测 0 处错误 []
+[CAUGHT] M09 -> 测试正确地变红了：[FAIL] [AC1] 口径反证：dimensions 只有 5 项（要求 6） 必须报 /dimensions E_COUNT（只有这条规则能拦住） 实测 0 处错误 []
+[CAUGHT] M10 -> 测试正确地变红了：[FAIL] [AC1] 口径反证：dimension_key 非法值 必须报 /dimensions/0/dimension_key E_ENUM（只有这条规则能拦住） 实测 1 处错误 [('/dimensions'
+[CAUGHT] M11 -> 测试正确地变红了：[FAIL] [AC3] 稀疏样例恰为 5 条（工单口径是 5 条，不多不少） 实测 3 条 ['LEAD-DEMO-004', 'LEAD-DEMO-012', 'LEAD-DEMO-017']
+[CAUGHT] M12 -> 测试正确地变红了：[FAIL] [AC2] 顶层加 score 后校验必须失败，错误码为 E_FORBIDDEN 且指针 /score 实测 1 处错误 [('/score', 'E_EXTRA')]
+[CAUGHT] M13 -> 测试正确地变红了：[FAIL] [AC3] 5 条稀疏样例里至少 4 条满足「need_clarity 为 null 或 1 且带信息过少」（逐条点名） 逐条实测 [('LEAD-DEMO-004', None, False, False
+[CAUGHT] M14 -> 测试正确地变红了：[FAIL] [AC3] 端点与替身源码里不出现期望输出文件（隔离金标：不读 expected_20） test_endpoint.py 含 expected_20=True ｜ standin.py 含 expecte
+[OK] 交付树只读校验 差异=0 []
+MUTATION SUMMARY  CAUGHT 14 / MISSED 0 / INVALID 0（共 14 条）
+
+
+# python3 tools/inject.py
+[OK] 原件必须全绿：SUMMARY 44/44 PASS
+[CAUGHT] I01 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=False 字节=0（阈值 1200）
+[CAUGHT] I02 meta.yaml -> 测试正确地变红了：[FAIL] [交付物] meta.yaml（meta.yaml） 存在=False 字节=0（阈值 300）
+[CAUGHT] I03 schema_lead_assess_v1.json -> 测试正确地变红了：[FAIL] [交付物] Schema 文件（schema_lead_assess_v1.json） 存在=False 字节=0（阈值 1500）
+[CAUGHT] I04 data/leads_20.jsonl -> 测试正确地变红了：[FAIL] [交付物] 20 条虚构样例（data/leads_20.jsonl） 存在=False 字节=0（阈值 3000）
+[CAUGHT] I05 data/expected_20.jsonl -> 测试正确地变红了：[FAIL] [交付物] 20 条期望输出（data/expected_20.jsonl） 存在=False 字节=0（阈值 3000）
+[CAUGHT] I06 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=True 字节=300（阈值 1200）
+[CAUGHT] I07 schema_lead_assess_v1.json -> 测试正确地变红了：[FAIL] [AC1] 路径②官方 jsonschema 库：20 条逐个通过（两条独立路径结论一致） 不合格 5 条 [('LEAD-DEMO-004', "'信息过少' is not one o
+[CAUGHT] I08 data/expected_20.jsonl -> 测试正确地变红了：[FAIL] 断言器异常 JSONDecodeError: Expecting ',' delimiter: line 1 column 186 (char 185)
+[CAUGHT] I09 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [AC1] 提示词 v1 逐条写出工单点名的 10 项硬性规则（逐项点名） 逐项实测 {'不得输出分数': False}
+[CAUGHT] I10 tests/test_regression.py -> 测试正确地变红了：[FAIL] [交付物] 回归测试（tests/test_regression.py） 存在=False 字节=0（阈值 1500）
+[OK] 交付树只读校验 差异=0 []
+INJECT SUMMARY  抓到 10/10，未抓 0，失效 0
+
