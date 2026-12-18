@@ -1,5 +1,4 @@
-# mutate @ win (rc=0)
-[OK] 原件必须全绿：SUMMARY 38/38 PASS
+[OK] 原件必须全绿：SUMMARY 44/44 PASS
 [CAUGHT] M01 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 20 条 [('LEAD-DEMO-001', [('/dimensions', 'E_COUNT', 'dimension
 [CAUGHT] M02 -> 测试正确地变红了：[FAIL] [AC1] 路径①自研校验器：20 条期望输出逐个 0 错误（逐条点名） 不合格 6 条 [('LEAD-DEMO-003', [('/risk_flags/0', 'E_ENUM', "risk_flag
 [CAUGHT] M03 -> 测试正确地变红了：[FAIL] [AC1] 反证-level 填 6 必须判红（边界差一） 实测 0 处错误
@@ -12,5 +11,7 @@
 [CAUGHT] M10 -> 测试正确地变红了：[FAIL] [AC1] 口径反证：dimension_key 非法值 必须报 /dimensions/0/dimension_key E_ENUM（只有这条规则能拦住） 实测 1 处错误 [('/dimensions'
 [CAUGHT] M11 -> 测试正确地变红了：[FAIL] [AC3] 稀疏样例恰为 5 条（工单口径是 5 条，不多不少） 实测 3 条 ['LEAD-DEMO-004', 'LEAD-DEMO-012', 'LEAD-DEMO-017']
 [CAUGHT] M12 -> 测试正确地变红了：[FAIL] [AC2] 顶层加 score 后校验必须失败，错误码为 E_FORBIDDEN 且指针 /score 实测 1 处错误 [('/score', 'E_EXTRA')]
+[CAUGHT] M13 -> 测试正确地变红了：[FAIL] [AC3] 5 条稀疏样例里至少 4 条满足「need_clarity 为 null 或 1 且带信息过少」（逐条点名） 逐条实测 [('LEAD-DEMO-004', None, False, False
+[CAUGHT] M14 -> 测试正确地变红了：[FAIL] [AC3] 端点与替身源码里不出现期望输出文件（隔离金标：不读 expected_20） test_endpoint.py 含 expected_20=True ｜ standin.py 含 expecte
 [OK] 交付树只读校验 差异=0 []
-MUTATION SUMMARY  CAUGHT 12 / MISSED 0 / INVALID 0（共 12 条）
+MUTATION SUMMARY  CAUGHT 14 / MISSED 0 / INVALID 0（共 14 条）

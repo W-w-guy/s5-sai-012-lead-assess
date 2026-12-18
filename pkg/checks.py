@@ -7,7 +7,9 @@ AC1「20 条样例回放全部通过 Schema 校验与金额拦截」——
 AC2「输出中出现 score 或 total 字段时 Schema 校验失败」——
   直接构造含 score / total 的输出喂给 Schema，断言失败；再断言合法输出通过（两侧都要）。
 AC3「信息过少的 5 条样例在测试模型端点上至少 4 条 need_clarity 为 null 或 1，并带 risk_flags 信息过少」——
-  真跑一个测试模型端点（本地起的最小 HTTP 服务，按提示词规则回放），统计这 5 条。
+  真跑一个测试模型端点（本地起的最小 HTTP 服务）：端点启动时读提示词正文，收到线索输入后
+  由 pkg/standin.py 按规则逐维度作答（不读期望输出），统计这 5 条，并用同 lead_id 换输入 /
+  合成 lead_id 两条反证证明作答来自输入。
 """
 import json
 import os
@@ -364,3 +366,52 @@ def main():
     K.check("[AC3] 端点输出逐条也通过 Schema 校验（运行记录本身就是合规输出）",
             all(not V.validate(x.get("output") or {}) for x in recs),
             "不合规条数 %d（须 0）" % sum(1 for x in recs if V.validate(x.get("output") or {})))
+
+    # ── 返工 r1 新增：证明端点是「读提示词 + 读输入」作答，而不是按 lead_id 回放金标 ──
+    src_ep = _r("tools/test_endpoint.py")
+    src_st = _r("pkg/standin.py")
+    K.check("[AC3] 端点与替身源码里不出现期望输出文件（隔离金标：不读 expected_20）",
+            bool(src_st) and ("expected_20" not in src_ep) and ("expected_20" not in src_st),
+            "test_endpoint.py 含 expected_20=%s ｜ standin.py 含 expected_20=%s ｜ standin %d 行 %d 字节"
+            % ("expected_20" in src_ep, "expected_20" in src_st,
+               len(src_st.splitlines()), len(src_st)))
+
+    logp = os.path.join(ROOT, "report", "endpoint_win.log")
+    logtxt = open(logp, encoding="utf-8").read() if os.path.exists(logp) else ""
+    reqs = [l for l in logtxt.splitlines() if l.startswith("REQ ")]
+    resps = [l for l in logtxt.splitlines() if l.startswith("RESP ")]
+    sample_ids = [x.get("lead_id") for x in _jlines("data/leads_20.jsonl")]
+    req_ids = set()
+    for l in reqs:
+        m2 = re.search(r'"lead_id": "([^"]+)"', l)
+        if m2:
+            req_ids.add(m2.group(1))
+    seen20 = sorted(set(sample_ids) & req_ids)
+    req_with_input = [l for l in reqs if "need_description" in l and "sales_note" in l]
+    K.check("[AC3] 运行记录 report/endpoint_win.log 含 20 条样例的原始请求与原始返回（请求体带线索输入字段）",
+            len(seen20) == 20 and len(resps) == len(reqs) and len(req_with_input) == len(reqs),
+            "20 条样例 lead_id 全部发出请求 %d/20 ｜ REQ %d 条 / RESP %d 条 ｜ 带 need_description+sales_note 的 REQ %d 条 ｜ 日志 %d 字节"
+            % (len(seen20), len(reqs), len(resps), len(req_with_input), len(logtxt)))
+
+    probes = res.get("probes") or {}
+    bent_a = probes.get("bent_004") or {}
+    bent_b = probes.get("bent_001") or {}
+    syn = probes.get("synthetic_999") or {}
+    ok_a = (bent_a.get("need_clarity") not in (None, 1)
+            and "信息过少" not in (bent_a.get("risk_flags") or []))
+    ok_b = (bent_b.get("need_clarity") in (None, 1)
+            and "信息过少" in (bent_b.get("risk_flags") or []))
+    ok_c = syn.get("need_clarity") not in (None, 1)
+    K.check("[AC3] 反证（同 lead_id 换输入）：LEAD-DEMO-004 需求改详细后 need_clarity 不再是 null/1 且不带信息过少",
+            ok_a, "实测 %s" % bent_a)
+    K.check("[AC3] 反证（同 lead_id 换输入）：LEAD-DEMO-001 需求改成「了解」后 need_clarity 为 null/1 且带信息过少",
+            ok_b, "实测 %s" % bent_b)
+    K.check("[AC3] 合成 lead_id（不在 20 条样例里的 LEAD-DEMO-999）端点仍按输入作答",
+            ok_c, "实测 %s" % syn)
+
+    exps20 = _jlines("data/expected_20.jsonl")
+    diffs = sum(1 for i, rec in enumerate(recs)
+                if i < len(exps20) and (rec.get("output") or {}) != exps20[i])
+    K.check("[AC3] 端点作答与手写期望输出逐条比对：不同 %d/20 条（不是原样回放金标）" % diffs,
+            diffs >= 18 and len(recs) == 20,
+            "逐条比对 不同 %d 条 ｜ 相同 %d 条 ｜ 须 ≥18 条不同" % (diffs, len(recs) - diffs))

@@ -1,5 +1,4 @@
-# inject @ win (rc=0)
-[OK] 原件必须全绿：SUMMARY 38/38 PASS
+[OK] 原件必须全绿：SUMMARY 44/44 PASS
 [CAUGHT] I01 prompt_lead_assess_v1.md -> 测试正确地变红了：[FAIL] [交付物] 提示词 v1（prompt_lead_assess_v1.md） 存在=False 字节=0（阈值 1200）
 [CAUGHT] I02 meta.yaml -> 测试正确地变红了：[FAIL] [交付物] meta.yaml（meta.yaml） 存在=False 字节=0（阈值 300）
 [CAUGHT] I03 schema_lead_assess_v1.json -> 测试正确地变红了：[FAIL] [交付物] Schema 文件（schema_lead_assess_v1.json） 存在=False 字节=0（阈值 1500）

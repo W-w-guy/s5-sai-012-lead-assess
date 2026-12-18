@@ -14,7 +14,7 @@
 | PASS | Schema 文件（schema_lead_assess_v1.json） 存在=True 字节=3909（阈值 1500） |
 | PASS | 20 条虚构样例（data/leads_20.jsonl） 存在=True 字节=10831（阈值 3000） |
 | PASS | 20 条期望输出（data/expected_20.jsonl） 存在=True 字节=21907（阈值 3000） |
-| PASS | 回归测试（tests/test_regression.py） 存在=True 字节=4932（阈值 1500） |
+| PASS | 回归测试（tests/test_regression.py） 存在=True 字节=7950（阈值 1500） |
 | PASS | 样例恰 20 条、期望输出恰 20 条（逐个 lead_id 对齐） 样例 20 条 ｜ 期望 20 条 |
 
 ### [AC1]
@@ -67,8 +67,14 @@
 | PASS | 5 条稀疏样例里至少 4 条满足「need_clarity 为 null 或 1 且带信息过少」（逐条点名） 逐条实测 [('LEAD-DEMO-004', None, True, True), ('LEAD-DEMO-006', None |
 | PASS | 反向对照-非稀疏样例不得被打上「信息过少」（防一刀切全标） 非稀疏里被误标的条数 0（须 0） |
 | PASS | 端点输出逐条也通过 Schema 校验（运行记录本身就是合规输出） 不合规条数 0（须 0） |
+| PASS | 端点与替身源码里不出现期望输出文件（隔离金标：不读 expected_20） test_endpoint.py 含 expected_20=False ｜ standin.py 含 expected_20=False ｜ standin 1 |
+| PASS | 运行记录 report/endpoint_win.log 含 20 条样例的原始请求与原始返回（请求体带线索输入字段） 20 条样例 lead_id 全部发出请求 20/20 ｜ REQ 23 条 / RESP 23 条 ｜ 带 need_ |
+| PASS | 反证（同 lead_id 换输入）：LEAD-DEMO-004 需求改详细后 need_clarity 不再是 null/1 且不带信息过少 实测 {'need_clarity': 4, 'risk_flags': ['需求与空间不符']} |
+| PASS | 反证（同 lead_id 换输入）：LEAD-DEMO-001 需求改成「了解」后 need_clarity 为 null/1 且带信息过少 实测 {'need_clarity': None, 'risk_flags': ['信息过少']} |
+| PASS | 合成 lead_id（不在 20 条样例里的 LEAD-DEMO-999）端点仍按输入作答 实测 {'need_clarity': 4, 'risk_flags': []} |
+| PASS | 端点作答与手写期望输出逐条比对：不同 20/20 条（不是原样回放金标） 逐条比对 不同 20 条 ｜ 相同 0 条 ｜ 须 ≥18 条不同 |
 
-## 二、变异（12 处，改口径 + 重跑 gen）
+## 二、变异（14 处，改口径 + 重跑 gen）
 
 | 编号 | 目标 | 改法 |
 |---|---|---|
@@ -84,6 +90,8 @@
 | M10 | `pkg/validator.py` | `            if k not in E.DIM_KEYS:` → `            if False:` |
 | M11 | `tools/gen.py` | `SPARSE_IDS = ["LEAD-DEMO-004", "LEAD-D` → `SPARSE_IDS = ["LEAD-DEMO-004",` |
 | M12 | `pkg/validator.py` | `        if f in E.FORBIDDEN_FIELDS:` → `        if False:` |
+| M13 | `pkg/standin.py` | `    if sparse and "信息过少" in risks_enum` → `    if False:` |
+| M14 | `tools/test_endpoint.py` | `        out = ST.assess(H.prompt, req)` → `        _rows = [json.loads(y) for y i` |
 
 ## 三、注入（10 处，改交付物，不 regen）
 

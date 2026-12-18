@@ -144,3 +144,73 @@ def test_endpoint_returns_20_records():
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr[-500:]
     assert "ENDPOINT_SUMMARY" in r.stdout
+    assert "ENDPOINT_PROBES" in r.stdout
+
+
+# ── 返工 r1：端点必须读提示词与输入作答，不能读期望输出 ──
+import standin as ST  # noqa: E402
+
+PROMPT_TEXT = open(os.path.join(ROOT, "prompt_lead_assess_v1.md"), encoding="utf-8").read()
+
+
+def test_endpoint_sources_do_not_reference_expected_table():
+    ep = open(os.path.join(ROOT, "tools", "test_endpoint.py"), encoding="utf-8").read()
+    st = open(os.path.join(ROOT, "pkg", "standin.py"), encoding="utf-8").read()
+    assert "expected_20" not in ep
+    assert "expected_20" not in st
+
+
+def test_standin_parses_prompt_rules():
+    P = ST.parse_prompt(PROMPT_TEXT)
+    assert P["keys"] == DIMS
+    assert P["risks"] == RISKS
+    assert (P["ev_max"], P["rs_max"], P["mi_max"]) == (60, 50, 5)
+    P2 = ST.parse_prompt(PROMPT_TEXT.replace("不超过 60 字", "不超过 20 字"))
+    assert P2["ev_max"] == 20
+
+
+@pytest.mark.parametrize("i", range(20), ids=IDS)
+def test_standin_output_passes_validator(i):
+    assert V.validate(ST.assess(PROMPT_TEXT, LEADS[i])) == []
+
+
+@pytest.mark.parametrize("i", range(20), ids=IDS)
+def test_standin_answer_differs_from_expected_table(i):
+    assert ST.assess(PROMPT_TEXT, LEADS[i]) != EXPS[i]
+
+
+def test_standin_reads_need_description_not_lead_id():
+    a = json.loads(json.dumps(LEADS[3]))          # LEAD-DEMO-004：稀疏
+    a["need_description"] = "需要 20 个工位，下月前入驻"
+    o = ST.assess(PROMPT_TEXT, a)
+    nc = [d for d in o["dimensions"] if d["dimension_key"] == "need_clarity"][0]
+    assert nc["level"] not in (None, 1)
+    assert "信息过少" not in o["risk_flags"]
+    b = json.loads(json.dumps(LEADS[0]))          # LEAD-DEMO-001：详细
+    b["need_description"] = "了解"
+    o2 = ST.assess(PROMPT_TEXT, b)
+    nc2 = [d for d in o2["dimensions"] if d["dimension_key"] == "need_clarity"][0]
+    assert nc2["level"] in (None, 1)
+    assert "信息过少" in o2["risk_flags"]
+
+
+def test_standin_synthetic_lead_not_in_table():
+    c = json.loads(json.dumps(LEADS[0]))
+    c["lead_id"] = "LEAD-DEMO-999"
+    c["need_description"] = "需要 12 个工位，9 月前入驻"
+    o = ST.assess(PROMPT_TEXT, c)
+    assert V.validate(o) == []
+    nc = [d for d in o["dimensions"] if d["dimension_key"] == "need_clarity"][0]
+    assert nc["level"] not in (None, 1)
+
+
+def test_endpoint_log_has_raw_requests_and_responses():
+    r = subprocess.run([sys.executable, os.path.join("tools", "test_endpoint.py")], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr[-500:]
+    txt = open(os.path.join(ROOT, "report", "endpoint_win.log"), encoding="utf-8").read()
+    reqs = [l for l in txt.splitlines() if l.startswith("REQ ")]
+    resps = [l for l in txt.splitlines() if l.startswith("RESP ")]
+    assert len(reqs) == 23 and len(resps) == 23          # 20 条样例 + 3 条探针
+    assert all("need_description" in l for l in reqs)
+    assert all(any(('"lead_id": "%s"' % i) in l for i in IDS) for l in reqs[:20])

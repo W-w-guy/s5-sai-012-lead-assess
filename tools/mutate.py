@@ -51,6 +51,16 @@ MUTATIONS = [
     ("M12", "pkg/validator.py",
      J('        if f in E.FORBIDDEN_FIELDS:'),
      J('        if False:')),
+    # 返工 r1 新增：端点是「读输入作答」——把替身的「信息过少」判定改坏，AC3 必须变红
+    ("M13", "pkg/standin.py",
+     J('    if sparse and "信息过少" in risks_enum:'),
+     J('    if False:')),
+    # 返工 r1 新增：把端点改回「按 lead_id 回放期望输出」的老毛病，隔离与探针断言必须变红
+    ("M14", "tools/test_endpoint.py",
+     J('        out = ST.assess(H.prompt, req)'),
+     J('        _rows = [json.loads(y) for y in open(os.path.join(ROOT, "data", "expected_20.jsonl"), encoding="utf-8") if y.strip()]',
+       '        _i = int(str(req.get("lead_id", "")).split("-")[-1]) - 1',
+       '        out = _rows[_i] if 0 <= _i < len(_rows) else ST.assess(H.prompt, req)')),
 ]
 
 
